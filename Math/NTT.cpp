@@ -1,5 +1,3 @@
-const int M = 998244353;
-typedef mint<M> mi;
 struct NTT {
     static const int K = 20, N = 1 << K;
     mi pl[N];

@@ -1,9 +1,9 @@
-int Determinant(vector<vector<int>> &a) {
+mi Determinant(vector<vector<mi>> &a) {
 	assert(size(a) == size(a[0]));
 	GaussElim(a, size(a));
-	int d = 1;
+	mi d = 1;
 	for (int i = 0; i < size(a); ++i)
-		d = mmul(d, a[i][i]);
+		d *= a[i][i];
 	return d;
 }
 
