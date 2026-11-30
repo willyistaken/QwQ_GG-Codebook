@@ -5,7 +5,7 @@ struct TotalBS {
         Q=_Q;
         ans.resize(Q);
     }
-    void split(vector<int> &qrys,vecotr<int> &ok,vector<int> &fail) {
+    void split(vector<int> &qrys,vector<int> &ok,vector<int> &fail) {
         for(auto i :qrys) {
         }
         vector<int>.swap(qrys);

@@ -1,7 +1,7 @@
 struct FLOW {
     static const int N = 1e3 + 5, M = N * 10; // change
     int dp[N], cr[N], hd[N], ct = 2, s = 0, t = 1, n, flow;
-	FLOW(int _n):n(_n){}
+	FLOW(int _n=N-1):n(_n){memset(hd,0,(n+1)<<2);}
     struct E {
         int to, cap, nxt;
     } eg[M];
@@ -48,4 +48,8 @@ struct FLOW {
             memcpy(cr, hd, (n + 1) << 2), flow += dfs(s, INF);
         return flow;
     }
+    // after getflow: min cut S side = {v : dp[v] < INF}
+    // bipartite min vertex cover: left with dp==INF + right with dp<INF
+    // max independent set = complement of cover
+    bool inS(int v) { return dp[v] < INF; }
 };
