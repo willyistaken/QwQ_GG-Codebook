@@ -5,7 +5,7 @@ tuple<ll, int, int> ClosestPair(const vector<pair<ll, ll>> &p) {
     iota(iter(o), 0), sort(iter(o), [&](int a, int b) { return p[a] < p[b]; });
     set<pair<ll, int>> s; // (y, id)
     tuple<ll, int, int> r{LLONG_MAX, -1, -1};
-    for (int i = 0, l = 0; i < n; i++) {
+    for (int i = 0, l = 0; i < n && get<0>(r); i++) { // stop at dup
         auto [x, y] = p[o[i]];
         ll h = sqrtl(get<0>(r)) + 1;
         for (; x - p[o[l]].first > h; l++) s.erase({p[o[l]].second, o[l]});
