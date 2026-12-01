@@ -165,24 +165,17 @@ the other solution has the form $x_i+y_i\sqrt{n}=(x_1+y_1\sqrt{n})^i$
 $$ 
 \binom{n}{i}\equiv \prod_{j=0}^{m}\binom{n_j}{i_j}\pmod{p}
 $$
-where $a_j$ is a's representation in p-base
+where $n_j,i_j$ are the base-$p$ digits of $n,i$
 
 
 \item Cipolla's algorithm
-	find $a\Rightarrow (\frac{a^2-n}{p})=-1$(legendre symbol) and calculate $(a+\sqrt{a^2-n})^{(p+1)/2}$ in the field $\mathbb(F)_p(\sqrt{a^2-n})$, that will be a solution.(note: p=2 need to be seperate out)
+	find $a\Rightarrow (\frac{a^2-n}{p})=-1$(legendre symbol) and calculate $(a+\sqrt{a^2-n})^{(p+1)/2}$ in the field $\mathbb{F}_p(\sqrt{a^2-n})$, that will be a solution.(note: p=2 need to be seperate out)
 
-\item Square root modulo $p$ ($p$ odd prime, $p\nmid a$)
-\begin{itemize}
-  \item Euler: $a^{(p-1)/2}\equiv 1$ iff $a$ is a QR, else $\equiv -1$. Exactly $\frac{p-1}{2}$ QRs, so a random $c$ is a non-QR w.p. $\frac12$.
-  \item If $x^2\equiv a$ then the roots are exactly $\pm x$.
-  \item $-1$ is a QR iff $p\equiv 1\pmod 4$; $2$ is a QR iff $p\equiv \pm1\pmod 8$.
-  \item $p\equiv 3\pmod 4$: $x=a^{(p+1)/4}$.
-  \item $p\equiv 5\pmod 8$: $x=a^{(p+3)/8}$; if $x^2\equiv -a$, use $x\cdot 2^{(p-1)/4}$.
-  \item $p\equiv 1\pmod 4$: $\sqrt{-1}=c^{(p-1)/4}$ for any non-QR $c$.
-  \item Mod $p^k$ (Hensel): $x\leftarrow x-(x^2-a)(2x)^{-1}$ lifts a root mod $p^j$ to mod $p^{2j}$; still 2 roots.
-  \item Mod $2^k$, $a$ odd: $k=1$: 1 root; $k=2$: need $a\equiv1 \pmod 4$, 2 roots; $k\ge3$: need $a\equiv 1\pmod 8$, 4 roots.
-  \item Mod composite $m$: solve each prime power, combine by CRT; \#roots multiply.
-\end{itemize}
+\item Recurrences: Stirling 1st $c(n,k)=c(n-1,k-1)+(n-1)c(n-1,k)$; Stirling 2nd $S(n,k)=S(n-1,k-1)+kS(n-1,k)$; Bell $B_{n+1}=\sum_k\binom{n}{k}B_k$; Catalan $C_{n+1}=\sum_{i=0}^{n}C_iC_{n-i}$, $C_n=\binom{2n}{n}/(n+1)$.
+
+\item Euler's formula: planar graph $V-E+F=1+C$ ($C$ components, outer face counted); simple, $V\ge3$: $E\le 3V-6$.
+
+\item BEST theorem: \#Eulerian circuits of connected Eulerian digraph $=t_w\prod_v(\deg^+(v)-1)!$, $t_w$ = \#arborescences to any root $w$ (Kirchhoff).
 
 \item Gaussian integers $\mathbb{Z}[i]=\{a+bi\}$, $a,b\in\mathbb{Z}$
 \begin{itemize}
