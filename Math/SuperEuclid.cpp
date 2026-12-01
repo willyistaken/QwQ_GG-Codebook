@@ -5,3 +5,5 @@ ll semiEuclid(ll a,ll b,ll m,ll n){
   ll l = (a*(n-1)+b)/m;
   return l*(n-1) - semiEuclid(m,m-b-1,a,l);
 }
+// min_{0<=x<n} (ax+b)%m: binary search smallest v with cnt(v) > 0,
+// cnt(v) = #{x : (ax+b)%m <= v} = n + semiEuclid(a,b,m,n) - semiEuclid(a,b+m-v-1,m,n)
