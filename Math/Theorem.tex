@@ -170,5 +170,28 @@ where $a_j$ is a's representation in p-base
 
 \item Cipolla's algorithm
 	find $a\Rightarrow (\frac{a^2-n}{p})=-1$(legendre symbol) and calculate $(a+\sqrt{a^2-n})^{(p+1)/2}$ in the field $\mathbb(F)_p(\sqrt{a^2-n})$, that will be a solution.(note: p=2 need to be seperate out)
+
+\item Square root modulo $p$ ($p$ odd prime, $p\nmid a$)
+\begin{itemize}
+  \item Euler: $a^{(p-1)/2}\equiv 1$ iff $a$ is a QR, else $\equiv -1$. Exactly $\frac{p-1}{2}$ QRs, so a random $c$ is a non-QR w.p. $\frac12$.
+  \item If $x^2\equiv a$ then the roots are exactly $\pm x$.
+  \item $-1$ is a QR iff $p\equiv 1\pmod 4$; $2$ is a QR iff $p\equiv \pm1\pmod 8$.
+  \item $p\equiv 3\pmod 4$: $x=a^{(p+1)/4}$.
+  \item $p\equiv 5\pmod 8$: $x=a^{(p+3)/8}$; if $x^2\equiv -a$, use $x\cdot 2^{(p-1)/4}$.
+  \item $p\equiv 1\pmod 4$: $\sqrt{-1}=c^{(p-1)/4}$ for any non-QR $c$.
+  \item Mod $p^k$ (Hensel): $x\leftarrow x-(x^2-a)(2x)^{-1}$ lifts a root mod $p^j$ to mod $p^{2j}$; still 2 roots.
+  \item Mod $2^k$, $a$ odd: $k=1$: 1 root; $k=2$: need $a\equiv1 \pmod 4$, 2 roots; $k\ge3$: need $a\equiv 1\pmod 8$, 4 roots.
+  \item Mod composite $m$: solve each prime power, combine by CRT; \#roots multiply.
+\end{itemize}
+
+\item Gaussian integers $\mathbb{Z}[i]=\{a+bi\}$, $a,b\in\mathbb{Z}$
+\begin{itemize}
+  \item Norm $N(a+bi)=a^2+b^2=(a+bi)(a-bi)$, and $N(zw)=N(z)N(w)$. So $n=a^2+b^2 \iff$ some $z$ has $N(z)=n$.
+  \item Units ($N=1$): $1,i,-1,-i$. $\mathbb{Z}[i]$ has unique factorization and Euclid: $x\bmod y$ with $x/y=x\bar y/N(y)$ rounded to nearest, $N(x\bmod y)\le N(y)/2$.
+  \item Primes: $1+i$ ($2=-i(1+i)^2$); $p\equiv3\pmod4$ stays prime ($N(p)=p^2$); $p\equiv1\pmod4$ splits $p=\pi\bar\pi$, $N(\pi)=p$, i.e.\ $\pi=a+bi$ with $a^2+b^2=p$.
+  \item Find $\pi$: $t^2\equiv-1\pmod p$, then $\pi=\gcd(p,\,t+i)$.
+  \item $n=a^2+b^2$ solvable iff every $p\equiv3\pmod4$ has even exponent. \#$\{(a,b)\in\mathbb{Z}^2\}=4(d_1-d_3)=4\prod_{p\equiv1}(e_p+1)$, $d_k$ = \#divisors $\equiv k \pmod 4$.
+  \item All solutions: $z=u(1+i)^{e_2}\prod_{q\equiv3} q^{e_q/2}\prod_{p\equiv1}\pi^{k}\bar\pi^{e_p-k}$, $0\le k\le e_p$, $u$ a unit.
+\end{itemize}
 \end{itemize}
 
