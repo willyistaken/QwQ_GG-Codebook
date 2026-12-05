@@ -177,6 +177,21 @@ where $n_j,i_j$ are the base-$p$ digits of $n,i$
 
 \item BEST theorem: \#Eulerian circuits of connected Eulerian digraph $=t_w\prod_v(\deg^+(v)-1)!$, $t_w$ = \#arborescences to any root $w$ (Kirchhoff).
 
+\item Matroid: a family of allowed (``independent'') subsets $S \subseteq E$ with
+\begin{itemize}
+  \item $\emptyset$ is allowed; every subset of an allowed set is allowed;
+  \item if $A$, $B$ are allowed and $|A| < |B|$, some $x \in B \setminus A$ makes $A \cup \{x\}$ allowed.
+\end{itemize}
+Exactly the families where greedy works: sort by weight, add an element if the set stays allowed. Rank $r(A)$ = size of a largest allowed subset of $A$.
+\begin{itemize}
+  \item Examples (all in \texttt{MatroidIntersection}): at most $cap_c$ elements of each colour $c$ (\texttt{ColorMat}); chosen edges form a forest (\texttt{GraphMat}); chosen vectors linearly independent over GF(2) (\texttt{XorMat}). Also: the unchosen edges keep the graph connected (write \texttt{add}/\texttt{exch} yourself).
+  \item Intersection: max common allowed set of $M_1$, $M_2$ on the same $E$ is $\min_{A \subseteq E} r_1(A) + r_2(E \setminus A)$ (Edmonds). The algorithm finds shortest augmenting paths in the exchange graph; when none exists, $A$ = elements unreachable from the sources attains the min.
+  \item Spanning tree with at most $cap_c$ edges of colour $c$: \texttt{GraphMat} $\cap$ \texttt{ColorMat}; exists iff the answer has $V - 1$ edges.
+  \item One vector from each group, all independent: \texttt{XorMat} $\cap$ \texttt{ColorMat} (group $=$ colour, $cap = 1$).
+  \item Weighted (\texttt{WMatroidIsect}): round $k$ gives a max-weight common set of size exactly $k$, e.g.\ min-cost spanning tree under colour caps ($w = -cost$, read \texttt{bestk[V-1]}).
+  \item Bipartite matching $=$ two \texttt{ColorMat}s (colour $=$ left / right endpoint, $cap = 1$). Three matroids: NP-hard.
+\end{itemize}
+
 \item Gaussian integers $\mathbb{Z}[i]=\{a+bi\}$, $a,b\in\mathbb{Z}$
 \begin{itemize}
   \item Norm $N(a+bi)=a^2+b^2=(a+bi)(a-bi)$, and $N(zw)=N(z)N(w)$. So $n=a^2+b^2 \iff$ some $z$ has $N(z)=n$.
