@@ -1,46 +1,27 @@
-struct frac {
+struct frac { // d > 0, gcd(n, d) = 1
     ll n, d;
-    frac(const ll &_n = 0, const ll &_d = 1) : n(_n), d(_d) {
-        ll t = __gcd(n, d);
-        n /= t, d /= t;
-        if (d < 0)
-            n = -n, d = -d;
+    frac(ll a = 0, ll b = 1) {
+        ll g = gcd(a, b) * (b < 0 ? -1 : 1);
+        n = a / g, d = b / g;
     }
-    frac operator-() const {
-        return frac(-n, d);
+    frac operator-() const { return {-n, d}; }
+#define OP(o, a, b)                                  \
+    frac operator o(frac f) const { return {a, b}; } \
+    frac &operator o##=(frac f) {                    \
+        return *this = *this o f;                    \
     }
-    frac operator+(const frac &b) const {
-        return frac(n * b.d + b.n * d, d * b.d);
+    OP(+, n * f.d + f.n * d, d * f.d)
+    OP(-, n * f.d - f.n * d, d * f.d)
+    OP(*, n * f.n, d * f.d)
+    OP(/, n * f.d, d * f.n)
+    bool operator<(frac f) const {
+        return n * f.d < f.n * d;
     }
-    void operator+=(const frac &b) {
-        *this = frac(n * b.d + b.n * d, d * b.d);
+    bool operator==(frac f) const {
+        return n == f.n && d == f.d;
     }
-    frac operator-(const frac &b) const {
-        return frac(n * b.d - b.n * d, d * b.d);
-    }
-    void operator-=(const frac &b) {
-        *this = frac(n * b.d - b.n * d, d * b.d);
-    }
-    frac operator*(const frac &b) const {
-        return frac(n * b.n, d * b.d);
-    }
-    void operator*=(const frac &b) {
-        *this = frac(n * b.n, d * b.d);
-    }
-    frac operator/(const frac &b) const {
-        return frac(n * b.d, d * b.n);
-    }
-    void operator/=(const frac &b) {
-        *this = frac(n * b.d, d * b.n);
-    }
-    friend ostream &operator<<(ostream &os, frac const &f) {
-        if (f.d == 1)
-            return os << f.n;
-        return os << f.n << '/' << f.d;
-    }
-    friend istream &operator>>(istream &is, frac &f) {
-        istream &tp = is >> f.n >> f.d;
-        f = frac(f.n, f.d);
-        return tp;
+    friend ostream &operator<<(ostream &o, frac f) {
+        if (f.d == 1) return o << f.n;
+        return o << f.n << '/' << f.d;
     }
 };
