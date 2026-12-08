@@ -12,7 +12,7 @@ inline bool intersects(P a, P b, P c, P d) {
     return abc * abd <= 0 && cda * cdb <= 0;
 }
 inline P intersection(P a, P b, P c, P d) {
-    double abc = (b - a) ^ (c - a);
-    double abd = (b - a) ^ (d - a);
+    auto abc = (b - a) ^ (c - a);
+    auto abd = (b - a) ^ (d - a);
     return (d * abc - c * abd) / (abc - abd);
 }

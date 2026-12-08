@@ -1,3 +1,4 @@
+// integer T only
 struct Line{ P X,Y; };
 pair<ll,ll> area_pair(Line a, Line b) 
 { return pair<ll,ll>((a.Y - a.X)^(b.X - a.X), (a.Y - a.X)^(b.Y - a.X)); }
