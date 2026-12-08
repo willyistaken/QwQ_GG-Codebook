@@ -1,51 +1,35 @@
-void GaussElim(vector<vector<mi>> &a, int lim) {
-	int h = size(a), w = size(a[0]);
-	for (auto &i : a)
-		assert(w == size(i));
+int GaussElim(vector<vector<mi>> &a, int lim) { // pivot only in col < lim
+	int h = size(a), w = size(a[0]), r = 0;
 	assert(lim <= w);
-	vector<int> deg(h, 0);
-	for (int i = 0; i < h; ++i)
-		for (auto &j : a[i])
-			deg[i] += bool(j);
-	int r = 0;
+	auto elim = [&](int t, int c, int lo, int hi) {
+		vector<int> nz;
+		for (int j = c; j < w; ++j)
+			if (a[t][j]) nz.pb(j);
+		mi inva = mi(1) / a[t][c];
+		for (int i = lo; i < hi; ++i) {
+			if (!a[i][c]) continue;
+			mi coeff = -a[i][c] * inva;
+			for (int j : nz)
+				a[i][j] += coeff * a[t][j];
+		}
+	};
 	for (int c = 0; c < lim; ++c) {
-		int id = -1;
-		for (int i = r; i < h; ++i)
-			if (a[i][c] && (id == -1 || deg[i] < deg[id]))
-				id = i;
-		if (id == -1) continue;
+		int id = r;
+		while (id < h && !a[id][c]) ++id;
+		if (id == h) continue;
 		if (id > r) {
 			swap(a[r], a[id]);
-			swap(deg[r], deg[id]);
 			for (int j = c; j < w; ++j)
 				a[id][j] = -a[id][j];
 		}
-		vector<int> nzr;
-		for (int j = c; j < w; ++j)
-			if (a[r][j]) nzr.pb(j);
-		mi inva = mi(1) / a[r][c];
-		for (int i = r + 1; i < h; ++i) {
-			if (!a[i][c]) continue;
-			mi coeff = -a[i][c] * inva;
-			for (int j : nzr) {
-				if (a[i][j]) --deg[i];
-				a[i][j] += coeff * a[r][j];
-				if (a[i][j]) ++deg[i];
-			}
-		}
+		elim(r, c, r + 1, h);
 		++r;
 	}
-	for (r = h - 1; r >= 0; --r)
+	for (int t = h - 1; t >= 0; --t)
 		for (int c = 0; c < lim; ++c)
-			if (a[r][c]) {
-				mi inva = mi(1) / a[r][c];
-				for (int i = r - 1; i >= 0; --i) {
-					if (!a[i][c]) continue;
-					mi coeff = -a[i][c] * inva;
-					for (int j = c; j < w; ++j)
-						a[i][j] += coeff * a[r][j];
-				}
+			if (a[t][c]) {
+				elim(t, c, 0, t);
 				break;
 			}
+	return r; // rank
 }
-
