@@ -1,16 +1,16 @@
-P perp(const P &a) {
+P perp(P a) {
     return P(-a.y, a.x);
 }
 struct Circle {
     P o;
     double r;
-    inline bool in(const P &a) const { return (a - o).lth() <= r + eps; }
+    bool in(P a) { return (a - o).lth() <= r + eps; }
 };
-Circle getcircle(const P &a, const P &b) {
+Circle getcircle(P a, P b) {
     return Circle{(a + b) / 2, (a - b).lth() / 2};
 }
-Circle getcircle(const P &a, const P &b, const P &c) {
-    const P p1 = (a + b) / 2, p2 = (a + c) / 2;
+Circle getcircle(P a, P b, P c) {
+    P p1 = (a + b) / 2, p2 = (a + c) / 2;
     Circle res;
     res.o = intersection(p1, p1 + perp(a - b), p2, p2 + perp(a - c));
     res.r = (res.o - a).lth();

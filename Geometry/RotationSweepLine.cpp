@@ -1,4 +1,4 @@
-// int cmp1(const P &a, const P &b) {
+// int cmp1(P a, P b) {
 //     bool ba = updown(a - BASE), bb = updown(b - BASE);
 //     if (ba ^ bb)
 //         return ba - !ba;

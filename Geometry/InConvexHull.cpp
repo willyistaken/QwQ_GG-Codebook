@@ -1,4 +1,4 @@
-bool in(const P &a, const vector<P> &hl) {
+bool in(P a, const vector<P> &hl) {
     int ln = size(hl);
     if (ln == 1)
         return a == hl[0];
