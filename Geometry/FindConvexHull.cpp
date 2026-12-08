@@ -1,4 +1,5 @@
-void fdhl(vector<P> &ar, vector<P> &hl) {
+vector<P> fdhl(vector<P> &ar) { // > 0 keeps collinear
+    vector<P> hl;
     sort(iter(ar));
     for (int i = 0; i < 2; i++) {
         int prln = size(hl);
@@ -9,8 +10,9 @@ void fdhl(vector<P> &ar, vector<P> &hl) {
         }
         if (size(hl) > 1)
             hl.pop_back();
-        reverse(ar.begin(), ar.end());
+        reverse(iter(ar));
     }
     if (size(hl) > 1 && hl.front() == hl.back())
         hl.pop_back();
+    return hl;
 }

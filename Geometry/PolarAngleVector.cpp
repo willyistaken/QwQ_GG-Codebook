@@ -1,13 +1,9 @@
-P BASE(0, 0), BASEV(1, 0);
-inline bool updown(P a) {
-    int tmp = ori(BASE, BASE + BASEV, a);
-    if (!tmp)
-        return BASEV * (a - BASE) > 0;
-    return tmp > 0;
+P BS(0, 0), BSV(1, 0);
+inline bool updn(P a) {
+    int t = ori(BS, BS + BSV, a);
+    return t ? t > 0 : BSV * (a - BS) > 0;
 }
 bool cmp(P a, P b) {
-    bool ba = updown(a), bb = updown(b);
-    if (ba ^ bb)
-        return ba;
-    return ori(BASE, a, b) > 0;
+    bool ba = updn(a), bb = updn(b);
+    return ba ^ bb ? ba : ori(BS, a, b) > 0;
 }

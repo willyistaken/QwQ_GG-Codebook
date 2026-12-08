@@ -1,8 +1,8 @@
 // int cmp1(P a, P b) {
-//     bool ba = updown(a - BASE), bb = updown(b - BASE);
+//     bool ba = updn(a - BS), bb = updn(b - BS);
 //     if (ba ^ bb)
 //         return ba - !ba;
-//     return ori(BASE, a, b);
+//     return ori(BS, a, b);
 // }
 // Collinear
 void sweep(int n, vector<P> ar) {
