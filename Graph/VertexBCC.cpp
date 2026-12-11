@@ -1,57 +1,50 @@
-struct VertexBCC { // !simple affect BCCofE
-	int n, m, dft, nbcc;
-	vector<int> low, dfn, bln, is_ap, st1, st2, BCCofE;
+struct VertexBCC { // self loop: BCCofE = -1
+	int n, dft, nbcc;
+	vector<int> low, dfn, bln, is_ap, st, BCCofE;
+	vector<pii> E;
 	vector<vector<pii>> G;
 	vector<vector<int>> bcc, nG;
 	void dfs(int u, int f) {
 		int child = 0;
-		low[u] = dfn[u] = ++dft, st1.pb(u);
+		low[u] = dfn[u] = ++dft;
 		for (auto [v, id] : G[u])
 			if (!dfn[v]) {
-				st2.pb(id);
-				dfs(v, u), ++child;
-				tmin(low[u], low[v]);
+				st.pb(id), ++child;
+				dfs(v, id), tmin(low[u], low[v]);
 				if (dfn[u] <= low[v]) {
-					is_ap[u] = 1, bln[u] = bln[v] = nbcc++;
-					bcc.pb(vector<int>(1, u)), bcc.back().pb(v);
-					for (; st1.back() != v; st1.pop_back())
-						bcc[bln[u]].pb(st1.back()), bln[st1.back()] = bln[u];
-					st1.pop_back();
-					while (st2.back() != id)
-						BCCofE[st2.back()] = bln[u], st2.pop_back();
-					BCCofE[id] = bln[u], st2.pop_back();
+					is_ap[u] = 1, bcc.pb();
+					int e;
+					do {
+						e = st.back(), st.pop_back(), BCCofE[e] = nbcc;
+						for (int x : {E[e].first, E[e].second})
+							if (bln[x] != nbcc) bln[x] = nbcc, bcc.back().pb(x);
+					} while (e != id);
+					++nbcc;
 				}
-			}
-			else if (v != f) {
-				tmin(low[u], dfn[v]);
-				if (dfn[v] < dfn[u])
-					st2.pb(id);
-			}
-		if (f == -1 && child < 2)
-			is_ap[u] = 0;
-		if (f == -1 && child == 0)
-			bcc.pb(vector<int>(1, u)), bln[u] = nbcc++;
+			} else if (id != f && dfn[v] < dfn[u])
+				st.pb(id), tmin(low[u], dfn[v]);
+		if (f == -1) {
+			if (child < 2) is_ap[u] = 0;
+			if (!child) bcc.pb(vector<int>{u}), bln[u] = nbcc++;
+		}
 	}
-	VertexBCC(int _n) : n(_n), m(0), low(n), bln(n), G(n) {}
+	VertexBCC(int _n) : n(_n), low(n), G(n) {}
 	void add_edge(int u, int v) {
-		G[u].pb(v, m), G[v].pb(u, m++);
+		G[u].pb(v, size(E)), G[v].pb(u, size(E)), E.pb(u, v);
 	}
 	void slv() {
-		is_ap.assign(n, 0), dfn = is_ap, dft = nbcc = 0;
-		st1.clear(), st2.clear(), BCCofE.assign(m, -1);
+		is_ap.assign(n, 0), dfn = is_ap, bln.assign(n, -1), dft = nbcc = 0;
+		st.clear(), BCCofE.assign(size(E), -1);
 		for (int i = 0; i < n; ++i)
-			if (!dfn[i])
-				dfs(i, -1);
+			if (!dfn[i]) dfs(i, -1);
 	}
 	void block_cut_tree() {
-		int tmp = nbcc;
+		int t = nbcc;
 		for (int i = 0; i < n; ++i)
-			if (is_ap[i])
-				bln[i] = tmp++;
-		nG.assign(tmp, vector<int>(0));
+			if (is_ap[i]) bln[i] = t++;
+		nG.clear(), nG.resize(t);
 		for (int i = 0; i < nbcc; ++i)
 			for (int j : bcc[i])
-				if (is_ap[j])
-					nG[i].pb(bln[j]), nG[bln[j]].pb(i);
+				if (is_ap[j]) nG[i].pb(bln[j]), nG[bln[j]].pb(i);
 	} // up to 2 * n - 2 nodes!! bln[i] for id
 };

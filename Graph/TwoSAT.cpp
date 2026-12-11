@@ -4,10 +4,11 @@ struct TwoSAT { // SCC needed
 	SCC scc;
 	TwoSAT(int _n) : n(_n), scc(n + n) { }
 	int rv(int a) { return a >= n ? a - n : a + n; }
-	void add_clause(int a, int b) {
-		scc.add_edge(rv(a), b);
-		scc.add_edge(rv(b), a);
+	void add_imply(int a, int b) { // a -> b
+		scc.add_edge(a, b);
+		scc.add_edge(rv(b), rv(a));
 	}
+	void add_clause(int a, int b) { add_imply(rv(a), b); } // a or b
 	bool slv() {
 		scc.slv(), istrue.assign(n + n, 0);
 		for (int i = 0; i < n; ++i) {
