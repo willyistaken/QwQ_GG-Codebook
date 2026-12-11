@@ -1,4 +1,4 @@
-# QwQ_GG-Codebook
+# QwQ_AA-Codebook
 
 # Todo:
 1. 幾何
