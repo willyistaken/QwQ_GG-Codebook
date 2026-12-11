@@ -1,19 +1,18 @@
 struct LiChaoMin {
     struct line {
         ll m, k, id;
-        line(ll _m = 0, ll _k = 0, ll _id = 0) : m(_m), k(_k), id(_id) {}
         ll at(ll x) { return m * x + k; }
     };
     struct node {
         node *l, *r;
         line f;
-        node(line v) : f(v), l(NULL), r(NULL) {}
     };
     node *root;
     int sz;
+    ll bid;
     void insert(node *&x, int l, int r, line &ln) {
         if (!x) {
-            x = new node(ln);
+            x = new node{0, 0, ln};
             return;
         }
         ll trl = x->f.at(l), trr = x->f.at(r);
@@ -32,20 +31,37 @@ struct LiChaoMin {
         else
             swap(x->f, ln), insert(x->l, l, mid, ln);
     }
-    ll query(node *&x, int l, int r, ll idx) {
+    void insert_seg(node *&x, int l, int r, int ql, int qr, line ln) {
+        if (qr < l || r < ql)
+            return;
+        if (ql <= l && r <= qr)
+            return insert(x, l, r, ln);
         if (!x)
-            return LONG_LONG_MAX;
-        if (l == r)
-            return x->f.at(idx);
+            x = new node{0, 0, {0, LLONG_MAX, -1}};
         int mid = (l + r) >> 1;
-        if (mid >= idx)
-            return min(x->f.at(idx), query(x->l, l, mid, idx));
-        return min(x->f.at(idx), query(x->r, mid + 1, r, idx));
+        insert_seg(x->l, l, mid, ql, qr, ln), insert_seg(x->r, mid + 1, r, ql, qr, ln);
     }
-    LiChaoMin(int _sz) : sz(_sz + 1), root(NULL) {}
+    ll query(node *x, int l, int r, ll idx) {
+        if (!x)
+            return LLONG_MAX;
+        ll res = x->f.at(idx);
+        if (l < r) {
+            int mid = (l + r) >> 1;
+            ll sub = mid >= idx ? query(x->l, l, mid, idx) : query(x->r, mid + 1, r, idx);
+            if (sub < res)
+                return sub;
+        }
+        bid = x->f.id;
+        return res;
+    }
+    LiChaoMin(int _sz) : root(NULL), sz(_sz + 1) {}
     void add_line(ll m, ll k, ll id = 0) {
-        auto ln = line(m, k, id);
+        line ln{m, k, id};
         insert(root, -sz, sz, ln);
     } // -sz <= query_x <= sz
+    void add_seg(int ql, int qr, ll m, ll k, ll id = 0) { // O(lg^2)
+        line ln{m, k, id};
+        insert_seg(root, -sz, sz, ql, qr, ln);
+    }
     ll query(ll idx) { return query(root, -sz, sz, idx); }
 };
