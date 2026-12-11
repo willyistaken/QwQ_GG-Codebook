@@ -30,32 +30,61 @@ jobs:
     outputs:
       pages: ${{ steps.build.outputs.pages }}
     steps:
-      - name: Install tools and fonts
+      - name: Install tools
+        # g++ provides cc1plus, which cpp needs for the .cpp hashes in titles
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl unzip cpp fontconfig poppler-utils fonts-noto-cjk
-          mkdir -p /usr/local/share/fonts/jetbrains
+            ca-certificates curl unzip cpp g++ fontconfig poppler-utils
+
+      # Pinned to the exact font files of the reference machine (Arch:
+      # noto-fonts-cjk 20240730, AUR noto-fonts-tc 20201206,
+      # ttf-jetbrains-mono-nerd 3.5.1); other versions move line breaks.
+      - uses: actions/cache@v6
+        id: fonts
+        with:
+          path: /usr/local/share/fonts/codebook
+          key: fonts-noto2.004-tc20201206-jbm3.5.1
+      - name: Download fonts
+        if: steps.fonts.outputs.cache-hit != 'true'
+        run: |
+          d=/usr/local/share/fonts/codebook
+          mkdir -p $d && cd $d
+          for w in Thin Light DemiLight Regular Medium Bold Black; do
+            curl -fsSLO https://github.com/notofonts/noto-cjk/raw/Sans2.004/Sans/OTC/NotoSansCJK-$w.ttc
+          done
+          curl -fsSLO https://github.com/googlefonts/noto-cjk/raw/v20201206-cjk/NotoSansCJKtc-Regular.otf
           curl -fsSL -o /tmp/jbm.zip \
             https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip
-          unzip -q /tmp/jbm.zip -d /usr/local/share/fonts/jetbrains
+          unzip -q /tmp/jbm.zip '*.ttf'
+          sha256sum -c - <<'EOF'
+          b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a  NotoSansCJK-Regular.ttc
+          faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb  NotoSansCJK-Bold.ttc
+          3cffb10242b4b7e6edd439ebf3bd7e392345525e093ea08149e0a0158a1b5151  NotoSansCJK-Black.ttc
+          8ce2c995cdb87c55801d3a31cab82acc0310809b73b058f948178cc0857010aa  NotoSansCJKtc-Regular.otf
+          EOF
+      - name: Register fonts
+        run: |
           fc-cache -f
           fc-list | grep -q "Noto Sans CJK TC"
           fc-list | grep -q "JetBrainsMono Nerd Font"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build PDF
         id: build
         run: |
-          for pass in 1 2; do # second pass fills in the table of contents
+          # rerun until the table of contents settles (a clean build needs 3)
+          for pass in 1 2 3 4 5; do
+            old=$(cat codebook.toc 2>/dev/null | md5sum)
             xelatex --shell-escape -interaction=nonstopmode -halt-on-error codebook.tex
+            [ $pass -ge 2 ] && [ "$old" = "$(md5sum < codebook.toc)" ] && break
           done
           pages=$(pdfinfo codebook.pdf | awk '/^Pages:/ {print $2}')
           echo "pages=$pages" >> "$GITHUB_OUTPUT"
           echo "### codebook.pdf: $pages pages (limit $MAX_PAGES)" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: codebook
           path: codebook.pdf
@@ -68,7 +97,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PAGES: ${{ needs.build.outputs.pages }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: codebook
 
