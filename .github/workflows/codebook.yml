@@ -40,17 +40,19 @@ jobs:
       # Pinned to the exact font files of the reference machine (Arch:
       # noto-fonts-cjk 20240730, AUR noto-fonts-tc 20201206,
       # ttf-jetbrains-mono-nerd 3.5.1); other versions move line breaks.
+      # Regular text must come from the TC .otf, so the Regular .ttc
+      # (whose first face is JP) is left out.
       - uses: actions/cache@v6
         id: fonts
         with:
           path: /usr/local/share/fonts/codebook
-          key: fonts-noto2.004-tc20201206-jbm3.5.1
+          key: fonts-noto2.004-tc20201206-jbm3.5.1-v2
       - name: Download fonts
         if: steps.fonts.outputs.cache-hit != 'true'
         run: |
           d=/usr/local/share/fonts/codebook
           mkdir -p $d && cd $d
-          for w in Thin Light DemiLight Regular Medium Bold Black; do
+          for w in Thin Light DemiLight Medium Bold Black; do
             curl -fsSLO https://github.com/notofonts/noto-cjk/raw/Sans2.004/Sans/OTC/NotoSansCJK-$w.ttc
           done
           curl -fsSLO https://github.com/googlefonts/noto-cjk/raw/v20201206-cjk/NotoSansCJKtc-Regular.otf
@@ -58,7 +60,6 @@ jobs:
             https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip
           unzip -q /tmp/jbm.zip '*.ttf'
           sha256sum -c - <<'EOF'
-          b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a  NotoSansCJK-Regular.ttc
           faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb  NotoSansCJK-Bold.ttc
           3cffb10242b4b7e6edd439ebf3bd7e392345525e093ea08149e0a0158a1b5151  NotoSansCJK-Black.ttc
           8ce2c995cdb87c55801d3a31cab82acc0310809b73b058f948178cc0857010aa  NotoSansCJKtc-Regular.otf
