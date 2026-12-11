@@ -1,0 +1,88 @@
+name: Build codebook
+
+# Builds codebook.pdf from source on every push to main and publishes it as
+# the asset of the "codebook" release:
+#   https://github.com/<owner>/<repo>/releases/download/codebook/codebook.pdf
+# It never commits to the repo, so it cannot conflict with anyone's pushes.
+# Fails if LaTeX errors or the book is over the page limit.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [codebook.pdf, README.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: # a newer push supersedes a build still running
+  group: codebook-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MAX_PAGES: 25
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # same TeX Live year as the local builds, so page breaks match
+    container: texlive/texlive:TL2024-historic
+    outputs:
+      pages: ${{ steps.build.outputs.pages }}
+    steps:
+      - name: Install tools and fonts
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl unzip cpp fontconfig poppler-utils fonts-noto-cjk
+          mkdir -p /usr/local/share/fonts/jetbrains
+          curl -fsSL -o /tmp/jbm.zip \
+            https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip
+          unzip -q /tmp/jbm.zip -d /usr/local/share/fonts/jetbrains
+          fc-cache -f
+          fc-list | grep -q "Noto Sans CJK TC"
+          fc-list | grep -q "JetBrainsMono Nerd Font"
+
+      - uses: actions/checkout@v4
+
+      - name: Build PDF
+        id: build
+        run: |
+          for pass in 1 2; do # second pass fills in the table of contents
+            xelatex --shell-escape -interaction=nonstopmode -halt-on-error codebook.tex
+          done
+          pages=$(pdfinfo codebook.pdf | awk '/^Pages:/ {print $2}')
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
+          echo "### codebook.pdf: $pages pages (limit $MAX_PAGES)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codebook
+          path: codebook.pdf
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PAGES: ${{ needs.build.outputs.pages }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: codebook
+
+      - name: Upload to the "codebook" release
+        run: |
+          notes="Built from ${GITHUB_SHA::7} ($PAGES pages) by run $GITHUB_RUN_ID"
+          gh release view codebook >/dev/null 2>&1 ||
+            gh release create codebook --title "Codebook (latest build)" --notes "$notes"
+          gh release upload codebook codebook.pdf --clobber
+          gh release edit codebook --notes "$notes"
+
+      - name: Check page limit
+        run: |
+          if [ "$PAGES" -gt "$MAX_PAGES" ]; then
+            echo "::error::codebook.pdf has $PAGES pages, limit is $MAX_PAGES"
+            exit 1
+          fi
