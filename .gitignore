@@ -14,3 +14,6 @@
 *.swo
 .DS_Store
 .ccls-cache
+
+# built by CI, download from the "codebook" release
+codebook.pdf
