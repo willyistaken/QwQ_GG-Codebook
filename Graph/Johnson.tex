@@ -1,0 +1,7 @@
+\begin{itemize}
+\item APSP with negative edges, no negative cycle. $O(nm + n \cdot \mathrm{Dijkstra})$.
+\item New $s$, $w(s, \cdot) = 0$, $h_v = d(s, v)$ by Bellman-Ford. Negative cycle iff no $h$.
+\item $w'(u, v) = w(u, v) + h_u - h_v \geq 0$, Dijkstra each $u$, $d(u, v) = d'(u, v) - h_u + h_v$.
+\item Walks $u \rightsquigarrow v$ all shift by $h_u - h_v$, so shortest paths keep; cycles shift by $0$.
+\item Same $h$ solves $x_v - x_u \leq c_{uv}$, and is the reduced cost in Dijkstra-based MCMF.
+\end{itemize}
