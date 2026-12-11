@@ -22,11 +22,11 @@ pii lineHull(P a, P b, vector<P> &C) {
 		return pii(res.first, -1);
 	if (!cmpL(res.first) && !cmpL(res.second)) // along side i, i+1 
 		switch ((res.first - res.second + n + 1) % n) {
-			case 0: return pii(res.first, res.second);
+			case 0: return pii(res.first, res.first);
 			case 2: return pii(res.second, res.second);
 		}
 	/* crossing sides (i, i+1) and (j, j+1)
 	   crossing corner i is treated as side (i, i+1)
 	   returned in the same order as the line hits the convex */
 	return res;
-} // convex cut: (r, l]
+} // convex cut: (j, i] = left of a->b
